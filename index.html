@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Visibility Android</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: sans-serif; text-align: center; padding-top: 40px; background: #f4f4f9; }
+        .box { background: white; padding: 20px; margin: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        #status { font-size: 24px; font-weight: bold; color: green; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>Status Tab Anda:</h1>
+        <div id="status">Visible (Aktif)</div>
+        <p>Jumlah terdeteksi "Hidden" / Ditinggal: <span id="count">0</span></p>
+    </div>
+    <div class="box">
+        <h3>Log Aktivitas:</h3>
+        <p id="log">Belum ada perubahan terdeteksi.</p>
+    </div>
+
+    <script>
+        let count = 0;
+        let logEl = document.getElementById("log");
+        let statusEl = document.getElementById("status");
+        let countEl = document.getElementById("count");
+
+        function updateStatus() {
+            if (document.hidden) {
+                count++;
+                countEl.innerText = count;
+                statusEl.innerText = "HIDDEN (Tertangkap!)";
+                statusEl.style.color = "red";
+                logEl.innerText = "Tab kehilangan fokus/ditinggal pada " + new Date().toLocaleTimeString();
+            } else {
+                statusEl.innerText = "VISIBLE (Aman)";
+                statusEl.style.color = "green";
+            }
+        }
+
+        document.addEventListener("visibilitychange", updateStatus);
+        window.addEventListener("blur", function() {
+            logEl.innerText = "Event Blur (Kehilangan fokus) terdeteksi pada " + new Date().toLocaleTimeString();
+        });
+    </script>
+</body>
+</html>
