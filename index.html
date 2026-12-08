@@ -1,47 +1,77 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <title>Test Visibility Android</title>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uji All-in-One</title>
     <style>
-        body { font-family: sans-serif; text-align: center; padding-top: 40px; background: #f4f4f9; }
-        .box { background: white; padding: 20px; margin: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        #status { font-size: 24px; font-weight: bold; color: green; }
+        body { font-family: sans-serif; background: #f0f2f5; padding: 14px; margin: 0; color: #222; }
+        .card { max-width: 440px; margin: 0 auto; background: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+        h2 { margin: 0 0 12px; font-size: 18px; text-align: center; }
+        .sec { border-top: 1px solid #eee; padding-top: 12px; margin-top: 12px; }
+        .st { font-size: 16px; font-weight: bold; color: #1e7e34; padding: 10px; border-radius: 8px; background: #e6f4ea; text-align: center; margin-bottom: 8px; }
+        .lock { -webkit-user-select: none; user-select: none; background: #fff3cd; border: 1px dashed #ffc107; padding: 12px; border-radius: 8px; font-size: 14px; }
+        .log { background: #f8f9fa; border: 1px solid #dee2e6; padding: 8px; border-radius: 8px; font-size: 12px; max-height: 130px; overflow-y: auto; margin-top: 8px; }
     </style>
 </head>
 <body>
-    <div class="box">
-        <h1>Status Tab Anda:</h1>
-        <div id="status">Visible (Aktif)</div>
-        <p>Jumlah terdeteksi "Hidden" / Ditinggal: <span id="count">0</span></p>
-    </div>
-    <div class="box">
-        <h3>Log Aktivitas:</h3>
-        <p id="log">Belum ada perubahan terdeteksi.</p>
+    <div class="card">
+        <h2>Panel Uji Bypass Lengkap</h2>
+        <div id="st" class="st">VISIBLE & FOKUS (Aman)</div>
+        <div style="font-size:13px;text-align:center">Pelanggaran Terdeteksi: <b id="cnt">0</b></div>
+
+        <div class="sec">
+            <b style="font-size:13px">1. Uji Anti-Copy & Seleksi Teks:</b>
+            <div id="boxCopy" class="lock">
+                Teks ini dikunci oleh website. Coba tahan dan salin kalimat ini (KODE-TES-99). Jika bisa disorot & disalin, skrip berhasil!
+            </div>
+        </div>
+
+        <div class="sec">
+            <b style="font-size:13px">2. Log Deteksi (Tab, Floating, Screenshot):</b>
+            <div class="log" id="lg">- Sistem monitor aktif.</div>
+        </div>
     </div>
 
     <script>
-        let count = 0;
-        let logEl = document.getElementById("log");
-        let statusEl = document.getElementById("status");
-        let countEl = document.getElementById("count");
+        let n = 0;
+        const st = document.getElementById('st'), cnt = document.getElementById('cnt'), lg = document.getElementById('lg'), bc = document.getElementById('boxCopy');
 
-        function updateStatus() {
-            if (document.hidden) {
-                count++;
-                countEl.innerText = count;
-                statusEl.innerText = "HIDDEN (Tertangkap!)";
-                statusEl.style.color = "red";
-                logEl.innerText = "Tab kehilangan fokus/ditinggal pada " + new Date().toLocaleTimeString();
-            } else {
-                statusEl.innerText = "VISIBLE (Aman)";
-                statusEl.style.color = "green";
-            }
+        function log(m) {
+            lg.innerHTML += '<br>[' + new Date().toLocaleTimeString() + '] ' + m;
+            lg.scrollTop = lg.scrollHeight;
         }
 
-        document.addEventListener("visibilitychange", updateStatus);
-        window.addEventListener("blur", function() {
-            logEl.innerText = "Event Blur (Kehilangan fokus) terdeteksi pada " + new Date().toLocaleTimeString();
+        function hit(m) {
+            n++;
+            cnt.innerText = n;
+            st.innerText = 'TERDETEKSI KELUAR!';
+            st.style.color = '#dc3545';
+            st.style.background = '#f8d7da';
+            log(m);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) hit('Visibility: Tab disembunyikan');
+            else {
+                st.innerText = 'VISIBLE & FOKUS (Aman)';
+                st.style.color = '#1e7e34';
+                st.style.background = '#e6f4ea';
+                log('Visibility: Tab kembali aktif');
+            }
+        });
+
+        window.addEventListener('blur', () => hit('Blur: Hilang fokus (Floating/Screenshot)'));
+
+        window.addEventListener('keyup', e => {
+            if (e.key === 'PrintScreen' || e.keyCode === 44) hit('Key: PrintScreen terdeteksi');
+        });
+
+        ['copy', 'cut', 'contextmenu', 'selectstart'].forEach(ev => {
+            bc.addEventListener(ev, e => {
+                e.preventDefault();
+                log('Blokir Web: Percobaan ' + ev + ' dicegah web!');
+            });
         });
     </script>
 </body>
